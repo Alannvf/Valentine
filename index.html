@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<title>Valentine 💘</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Press Start 2P', cursive;
+    background: linear-gradient(135deg, #5f6cff, #c86dd7);
+}
+
+/* 🌸 FONDO LLUVIA */
+#bgHearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* Layout */
+.wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+/* Tarjeta */
+.card {
+    background: #dcdcdc;
+    padding: 30px 15px;
+    border-radius: 25px;
+    border: 10px solid #ff4d88;
+    box-shadow: 0 0 0 10px #ffc1d6;
+    width: 90%;
+    max-width: 380px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.title {
+    color: #ff0033;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+/* Inputs */
+input {
+    width: 90%;
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 12px;
+    border: 4px solid black;
+    font-family: 'Press Start 2P';
+    font-size: 9px;
+}
+
+/* Botones */
+button {
+    font-family: 'Press Start 2P';
+    padding: 12px;
+    margin: 8px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+}
+
+#yesBtn { background: #00c853; color: white; }
+#noBtn { background: #ff1744; color: white; }
+
+/* Botones verticales */
+.buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 200px;
+    position: relative;
+}
+
+/* Pantallas */
+.screen { display: none; }
+.active { display: block; }
+
+/* 💖 MODAL */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.15);
+    backdrop-filter: blur(2px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+.modal.active {
+    display: flex;
+}
+
+/* 🌸 ELEMENTOS QUE CAEN (más claros y brillantes) */
+.heart {
+    position: absolute;
+    top: -20px;
+    animation: fall linear forwards;
+    opacity: 0.95;
+    text-shadow:
+        0 0 6px rgba(255,255,255,0.9),
+        0 0 12px rgba(255,105,180,0.7);
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(0) translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(110vh) translateX(40px);
+        opacity: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .title { font-size: 13px; }
+    input { font-size: 8px; }
+    button { font-size: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="bgHearts"></div>
+
+<div class="wrapper">
+
+<!-- Pantalla 1 -->
+<div id="formScreen" class="screen active">
+    <div class="card">
+        <div class="title">💖 Crea tu Valentine 💖</div>
+
+        <p>De:</p>
+        <input type="text" id="yourName">
+
+        <p>Para:</p>
+        <input type="text" id="theirName">
+
+        <p>Mensaje:</p>
+        <input type="text" id="message">
+
+        <button onclick="generateLink()">Generar link 🔗</button>
+        <button onclick="goToProposal()">Ver aquí 💘</button>
+    </div>
+</div>
+
+<!-- Pantalla 2 -->
+<div id="proposalScreen" class="screen">
+    <div class="card">
+        <div class="title" id="text"></div>
+
+        <div class="buttons">
+            <button id="yesBtn" onclick="accept()">Sí 💖</button>
+            <button id="noBtn" onmouseover="moveButton()">No 😢</button>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<!-- 💖 MODAL -->
+<div id="modal" class="modal">
+    <div class="card">
+        <div class="title" id="finalMessage"></div>
+        <button onclick="closeModal()">Cerrar 💘</button>
+    </div>
+</div>
+
+<script>
+let scale = 1;
+let userMessage = "";
+let theirNameGlobal = "";
+let heartInterval = null;
+
+// Detectar link
+window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    const tu = params.get("tu");
+    const ella = params.get("ella");
+    const msg = params.get("msg");
+
+    if (tu && ella && msg) {
+        userMessage = msg;
+        theirNameGlobal = ella;
+
+        document.getElementById("formScreen").classList.remove("active");
+        document.getElementById("proposalScreen").classList.add("active");
+
+        document.getElementById("text").innerText =
+            `${ella}, ¿Quieres ser mi Valentine? - ${tu}`;
+
+        startHearts();
+    }
+};
+
+// Generar link
+function generateLink() {
+    const tu = document.getElementById("yourName").value;
+    const ella = document.getElementById("theirName").value;
+    const msg = document.getElementById("message").value;
+
+    if (!tu || !ella || !msg) {
+        alert("Llena todo");
+        return;
+    }
+
+    const url = `${window.location.origin}${window.location.pathname}?tu=${encodeURIComponent(tu)}&ella=${encodeURIComponent(ella)}&msg=${encodeURIComponent(msg)}`;
+
+    navigator.clipboard.writeText(url);
+    alert("Link copiado 🔥");
+}
+
+// Ver propuesta
+function goToProposal() {
+    const tu = document.getElementById("yourName").value;
+    const ella = document.getElementById("theirName").value;
+    const msg = document.getElementById("message").value;
+
+    if (!tu || !ella || !msg) {
+        alert("Llena todo");
+        return;
+    }
+
+    userMessage = msg;
+    theirNameGlobal = ella;
+
+    document.getElementById("formScreen").classList.remove("active");
+    document.getElementById("proposalScreen").classList.add("active");
+
+    document.getElementById("text").innerText =
+        `${ella}, ¿Quieres ser mi Valentine? - ${tu}`;
+
+    startHearts();
+}
+
+// 🌸 LLUVIA MÁS DENSA (pero optimizada)
+function startHearts() {
+    if (heartInterval) return;
+
+    heartInterval = setInterval(() => {
+        createHeart();
+        createHeart(); // doble para más densidad
+    }, 350);
+}
+
+// 💥 Al aceptar
+function accept() {
+    document.getElementById("modal").classList.add("active");
+
+    document.getElementById("finalMessage").innerText =
+        `${userMessage} ${theirNameGlobal}, sabía que dirías que sí 💖`;
+
+    for (let i = 0; i < 50; i++) {
+        setTimeout(createHeart, i * 30);
+    }
+}
+
+// Cerrar modal
+function closeModal() {
+    document.getElementById("modal").classList.remove("active");
+}
+
+// Botón NO
+function moveButton() {
+    const btn = document.getElementById("noBtn");
+
+    btn.style.position = "absolute";
+
+    const x = Math.random() * 250;
+    const y = Math.random() * 150;
+
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+
+    scale -= 0.1;
+    if (scale < 0.3) scale = 0.3;
+
+    btn.style.transform = `scale(${scale})`;
+}
+
+// 🌸 Crear elementos (con límite)
+function createHeart() {
+    const container = document.getElementById("bgHearts");
+
+    if (container.children.length > 60) return;
+
+    const elements = ["💖", "💘", "💕", "🌸", "🌺"];
+
+    const item = document.createElement("div");
+    item.classList.add("heart");
+
+    item.innerText = elements[Math.floor(Math.random() * elements.length)];
+
+    item.style.left = Math.random() * 100 + "vw";
+    item.style.fontSize = (Math.random() * 18 + 18) + "px";
+    item.style.animationDuration = (Math.random() * 2 + 3) + "s";
+
+    container.appendChild(item);
+
+    setTimeout(() => item.remove(), 5000);
+}
+</script>
+
+</body>
+</html>
